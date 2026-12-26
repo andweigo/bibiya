@@ -167,6 +167,7 @@ section{scroll-margin-top:0}
 .fan p{position:absolute;left:50%;bottom:4.5vh;width:min(92vw,46em);max-width:none;margin-left:max(-46vw,-23em);text-align:center;font-size:1.05rem;text-wrap:balance}
 .fan .cards{position:absolute;inset:0;overflow:visible;padding:0;display:block}
 .fan .card{position:absolute;left:50%;top:50%;width:min(18.2vw,42vh);margin:calc(min(18.2vw,42vh)*-.62) 0 0 calc(min(18.2vw,42vh)*-.5);will-change:transform}
+.fan .card figcaption{font-size:clamp(1rem,1.12vw,1.3rem)}.fan .card figcaption b{font-size:clamp(1.15rem,1.72vw,2.1rem)}
 @media(hover:hover){.card:hover img{transform:scale(1.07)}}
 
 /* narrower screens: a stack of photos that scrolling deals through */
@@ -174,7 +175,7 @@ section{scroll-margin-top:0}
 .deck h2{position:absolute;left:0;right:0;top:max(78px,calc(var(--mid) - var(--cw)*.667 - 1.7em));text-align:center;white-space:nowrap;font-size:min(12.6vw,10.5svh)}
 .deck p{position:absolute;left:0;right:0;bottom:calc(var(--r)*.5 + 2.5svh);margin:auto;max-width:34em;text-align:center;font-size:clamp(1.05rem,2.3svh,1.25rem);line-height:1.3;text-wrap:balance}
 .deck .cards{position:absolute;inset:0;overflow:visible;padding:0;display:block}
-.deck .card{position:absolute;left:50%;top:var(--mid);width:var(--cw);margin:calc(var(--cw)*-.667) 0 0 calc(var(--cw)/-2);will-change:transform}
+.deck .card figcaption{font-size:1.08rem;line-height:1.28}.deck .card{position:absolute;left:50%;top:var(--mid);width:var(--cw);margin:calc(var(--cw)*-.667) 0 0 calc(var(--cw)/-2);will-change:transform}
 /* chalk clouds on the wind */
 .clouds{display:none}.motion .clouds{display:block;position:absolute;inset:0;pointer-events:none}.sky-in{position:relative}
 .clouds svg{position:absolute;left:0;top:var(--y);width:max(var(--w),110px);fill:rgb(255 255 255/.1);stroke:rgb(248 245 236/.36);stroke-width:2.6;stroke-linecap:round;overflow:visible;will-change:transform;animation:wind var(--t) linear var(--o) infinite}
