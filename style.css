@@ -144,11 +144,11 @@ section{scroll-margin-top:0}
 }
 
 /* ---------- the counter film ---------- */
-.counter{z-index:3;padding:0;overflow:clip;background:#d9b27a url(assets/counter-wide.webp) center/cover;aspect-ratio:16/9}
+.counter{z-index:3;padding:0;overflow:clip;background:#d9b27a url(assets/counter-wide.webp) 50% 0/cover;aspect-ratio:16/9;width:100%;max-height:100vh;max-height:100svh}
 .pan+.counter{margin-top:calc(var(--r)*-1)}
-.counter video{display:block;width:100%;height:100%;object-fit:cover;transform-origin:52% 62%;transition:transform 10s linear}.counter.on video{transform:scale(1.05)}
+.counter video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform-origin:52% 62%;transition:transform 10s linear,opacity .5s}.counter.again video{opacity:0}.counter.on video{transform:scale(1.05)}
 .counter.still{background-image:url(assets/counter-wide-end.webp)}.counter.still video{visibility:hidden}
-@media(max-width:700px) and (orientation:portrait){.counter{aspect-ratio:720/1296;background-image:url(assets/counter-tall.webp)}.counter.still{background-image:url(assets/counter-tall-end.webp)}}
+@media(max-width:560px) and (max-aspect-ratio:4/5){.counter{aspect-ratio:720/1296;background-image:url(assets/counter-tall.webp)}.counter.still{background-image:url(assets/counter-tall-end.webp)}}
 
 /* ---------- sky ---------- */
 .sky{z-index:3;background:linear-gradient(rgb(16 52 104/.64),rgb(18 60 116/.58)),#1f4f8f url(assets/sky.webp) center/cover;color:var(--chalk);padding:0}

@@ -112,13 +112,15 @@ function garland(swing, kick) {
 addEventListener('resize', () => { garland.w = 0; }); garland(0, 0);
 
 /* ---- the counter film: plays when you arrive, waits when you leave ---- */
-{ const box = $('.counter'), v = $('video', box), tall = matchMedia('(max-width:700px) and (orientation:portrait)'), FILM = { wide: 'assets/counter-wide.mp4', tall: 'assets/counter-tall.mp4' }; let set = '';
-  const load = () => { const k = tall.matches ? 'tall' : 'wide'; if (k !== set) { set = k; v.src = FILM[k]; } }, still = () => box.classList.add('still');
+{ const box = $('.counter'), v = $('video', box), tall = matchMedia('(max-width:560px) and (max-aspect-ratio:4/5)'), FILM = { wide: 'assets/counter-wide.mp4', tall: 'assets/counter-tall.mp4' }; let set = '';
+  const load = () => { const k = tall.matches ? 'tall' : 'wide'; if (k !== set) { set = k; v.src = FILM[k]; } }, still = () => box.classList.add('still'), on = () => box.classList.contains('on'), play = () => v.play().catch(e => e.name === 'NotAllowedError' && still()); let again;
   if (calm) still(); else {
     v.addEventListener('error', () => { if (!v.src.startsWith('data:')) return still(); const b = atob(v.src.split(',')[1]), a = Uint8Array.from(b, c => c.charCodeAt(0)); v.src = URL.createObjectURL(new Blob([a], { type: 'video/mp4' })); }); // Safari wants a file, not a data link
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { load(); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(box);
-    new IntersectionObserver(([e]) => { if (e.intersectionRatio > .35) { load(); box.classList.remove('still'); box.classList.add('on'); if (v.ended) v.currentTime = 0; v.play().catch(e => e.name === 'NotAllowedError' && still()); } else if (!e.isIntersecting) { v.pause(); box.classList.remove('on'); } }, { threshold: [0, .36] }).observe(box);
-    tall.addEventListener('change', load);
+    new IntersectionObserver(([e]) => { if (e.intersectionRatio > .55) { load(); if (on()) return; box.classList.remove('still'); box.classList.add('on'); if (v.ended) v.currentTime = 0; play(); } else if (!e.isIntersecting) { clearTimeout(again); v.pause(); box.classList.remove('on', 'again'); } }, { threshold: [0, .56] }).observe(box);
+    // the finished drink stays a moment, then it fades back to the empty glass (the poster behind) and plays again
+    v.addEventListener('ended', () => { again = setTimeout(() => { box.classList.add('again'); again = setTimeout(() => { v.currentTime = 0; box.classList.remove('again'); play(); }, 600); }, 3500); });
+    tall.addEventListener('change', () => { clearTimeout(again); box.classList.remove('again'); load(); if (on()) play(); });
   } }
 
 /* ---- movement ---- */
