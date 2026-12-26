@@ -101,7 +101,7 @@ $('form', pad).onsubmit = e => {
 
 /* ---- paper-chain garland: hangs still, swings when you scroll ---- */
 function garland(swing, kick) {
-  const c = $('.garland'), W = c.clientWidth, H = c.clientHeight, s = Math.min(devicePixelRatio || 1, 2); if (c.width !== Math.round(W * s)) { c.width = Math.round(W * s); c.height = Math.round(H * s); }
+  const c = garland.c ||= $('.garland'), W = garland.w ||= c.clientWidth, H = 150, s = Math.min(devicePixelRatio || 1, 2); if (c.width !== Math.round(W * s)) { c.width = Math.round(W * s); c.height = Math.round(H * s); }
   const x = c.getContext('2d'); x.setTransform(s, 0, 0, s, 0, 0); x.clearRect(0, 0, W, H); x.lineWidth = 6;
   const col = ['#ef6f84', '#f2b33c', '#6fbbe6', '#86c96f', '#f08a4b', '#8a6bd0'], n = Math.max(1, Math.round(W / 420)), span = W / n; let i = 0;
   for (let g = 0; g < n; g++) for (let k = 0; k < span; k += 19) {
@@ -109,7 +109,7 @@ function garland(swing, kick) {
     x.strokeStyle = col[i % 6]; x.beginPath(); x.ellipse(px, py, i % 2 ? 14 : 13, i % 2 ? 5 : 11, Math.atan(4 * sag * (1 - 2 * t) / span) + swing * b * .35, 0, 6.3); x.stroke(); i++;
   }
 }
-garland(0, 0);
+addEventListener('resize', () => { garland.w = 0; }); garland(0, 0);
 
 /* ---- the counter film: plays when you arrive, waits when you leave ---- */
 { const box = $('.counter'), v = $('video', box), tall = matchMedia('(max-width:700px) and (orientation:portrait)'), FILM = { wide: 'assets/counter-wide.mp4', tall: 'assets/counter-tall.mp4' }; let set = '';
@@ -129,7 +129,7 @@ gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin); ScrollTrigger.conf
 document.documentElement.classList.add('motion');
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches, { clamp: cl } = gsap.utils;
 if (fine) {
-  const lenis = window.__lenis = new Lenis({ autoRaf: false, lerp: .11 });
+  const lenis = window.__lenis = new Lenis({ autoRaf: false, lerp: .085, wheelMultiplier: .95 });
   lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { duration: 1.3 }); try { history.replaceState(null, '', a.getAttribute('href')); } catch { /* previews inside another page don't allow it */ } t.tabIndex = -1; t.focus({ preventScroll: true }); }));
 }
@@ -159,7 +159,7 @@ ScrollTrigger.create({ trigger: hero, refreshPriority: 4, start: 'bottom bottom'
 const mm = gsap.matchMedia();
 // a pinned scene stays for one more screen while the next sheet slides over it
 const under = (tl, inner, len) => tl.to(inner, { scale: .92, yPercent: -3, transformOrigin: '50% 40%', ease: 'none', duration: len });
-mm.add('(min-height:560px)', () => {
+mm.add('(min-height:560px) and (min-width:681px)', () => { // phones scroll the boards downwards instead
   const menu = $('.menu'), track = $('.track'), panels = $$('.panel'), jump = $$('.jump button'); menu.classList.add('pan');
   const far = () => Math.max(0, track.scrollWidth - innerWidth);
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.stage', refreshPriority: 3, start: 'top top', end: () => '+=' + far(), pin: true, scrub: true, invalidateOnRefresh: true } });
@@ -175,7 +175,7 @@ mm.add('(min-height:560px)', () => {
 });
 mm.add('(min-width:900px) and (min-height:560px) and (min-aspect-ratio:1/1)', () => { // a deck of drinks fans out like cards
   const sky = $('.sky'), cards = $$('.card'), next = $('.food'); sky.classList.add('fan'); next.classList.add('covers');
-  const w = () => cards[0].offsetWidth, tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.sky-pin', refreshPriority: 2, start: 'top top', end: () => '+=' + innerHeight * 3.4, pin: true, scrub: .5, invalidateOnRefresh: true } });
+  const w = () => cards[0].offsetWidth, tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.sky-pin', refreshPriority: 2, start: 'top top', end: () => '+=' + innerHeight * 3.4, pin: true, scrub: fine ? true : .35, invalidateOnRefresh: true } });
   gsap.set(cards, { zIndex: i => 5 - Math.abs(i - 2) });
   tl.fromTo(cards, { y: () => innerHeight * 1.05, rotation: i => (i - 2) * 5 + 4, x: 0 }, { y: () => innerHeight * .06, rotation: i => (i - 2) * 3, duration: 1, stagger: .05 }, 0)
     .fromTo('.fan h2', { y: 0, scale: 1 }, { y: () => -innerHeight * .355, scale: .56, duration: 1 }, .1)
@@ -186,7 +186,7 @@ mm.add('(min-width:900px) and (min-height:560px) and (min-aspect-ratio:1/1)', ()
 });
 mm.add('all', () => { // the lazy Susan turns one dish at a time
   const next = $('.wall'), li = $$('.dishes li'), im = $$('.wheel img'); next.classList.add('covers');
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '.food-pin', refreshPriority: 1, start: 'top top', end: () => '+=' + innerHeight * 4, pin: true, scrub: .4, invalidateOnRefresh: true } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.food-pin', refreshPriority: 1, start: 'top top', end: () => '+=' + innerHeight * 4, pin: true, scrub: fine ? true : .35, invalidateOnRefresh: true } });
   const size = () => { const at = gsap.getProperty('.wheel', 'rotation') / -90; im.forEach((m, i) => m.style.setProperty('--s', .74 + .26 * Math.max(0, 1 - Math.abs(at - i)))); }; tl.eventCallback('onUpdate', size); size(); gsap.set(li, { autoAlpha: i => i ? 0 : 1 });
   for (let i = 0; i < 3; i++) { const t = .35 + i * 1.35;
     tl.to('.wheel', { rotation: -90 * (i + 1), duration: 1, ease: 'power2.inOut' }, t)
@@ -223,14 +223,15 @@ gsap.ticker.add((t, dt) => strings.forEach((s, i) => { if (Math.abs(s.a) < .05) 
 
 // one speedometer drives everything that hangs, rolls or waddles
 const sign = $('.sign'), hang = $('.hang'), duck = $('.duck'), body = $('svg', duck), legs = $$('.legs path', duck), ribs = $$('.rib').map(r => ({ r, x: 0 })), gSeen = watch($('.stage')), rSeen = watch($('.band')), sSeen = watch(sign), hSeen = watch($('.wall .side')), foot = $('footer'), fSeen = watch($('.dishes')), wSeen = watch($('.wall-copy'));
-let y0 = scrollY, v = 0, sw = 0, sv = 0, px = 0, dist = 0, face = -1;
+let y0 = scrollY, v = 0, sw = 0, sv = 0, px = 0, dist = 0, face = -1, max = 1, dw = 60, vw = innerWidth, pan = false, gt = 0, said = '';
+const remeasure = () => { max = document.documentElement.scrollHeight - innerHeight; dw = duck.offsetWidth; vw = innerWidth; pan = !!$('.menu.pan'); ribs.forEach(b => { b.w = b.r.scrollWidth / 4; }); }; ScrollTrigger.addEventListener('refresh', remeasure); remeasure(); // sizes are read here only, never inside a frame
 gsap.ticker.add((t, dt) => {
   const y = scrollY, d = y - y0, f = Math.min(dt, 40) / 1000; y0 = y; v += (cl(-60, 60, d) - v) * .12; sv += (-sw * 46 - sv * 2.1 + v * 1.1) * f; sw += sv * f; // damped pendulum
-  if (gSeen()) garland(cl(-1.6, 1.6, sw * 1.6) + Math.sin(t * 1.1) * .1, cl(-1, 1, v / 30));
+  if (gSeen() && (gt = !gt)) garland(cl(-1.6, 1.6, sw * 1.6) + Math.sin(t * 1.1) * .1, cl(-1, 1, v / 30));
   if (sSeen()) sign.style.transform = `rotate(${sw * 7 + Math.sin(t * 1.4) * .7}deg)`; if (hSeen()) hang.style.transform = `rotate(${2 + sw * 6 + Math.sin(t * 1.2) * .6}deg)`;
-  if (rSeen()) ribs.forEach((b, i) => { const w = b.r.scrollWidth / 4; b.x = (b.x + (i ? -1 : 1) * (1.1 + Math.abs(v) * .28) * dt / 16) % w; b.r.style.transform = `translateX(${(i ? 0 : -w) + b.x}px) rotate(${i ? 2.6 : -2.2}deg)`; });
-  const max = document.documentElement.scrollHeight - innerHeight, p = max ? y / max : 0, end = p > .985; duck.classList.toggle('out', end || ($('.menu.pan') ? y > innerHeight * 1.1 : fSeen() && !wSeen())); duck.classList.toggle('bye', end);
-  const x = p * (innerWidth - duck.offsetWidth - 12) + 6; dist += Math.abs(x - px); if (Math.abs(x - px) > .15) face = x > px ? -1 : 1; px = x;
+  if (rSeen()) ribs.forEach((b, i) => { const w = b.w; b.x = (b.x + (i ? -1 : 1) * (1.1 + Math.abs(v) * .28) * dt / 16) % w; b.r.style.transform = `translateX(${(i ? 0 : -w) + b.x}px) rotate(${i ? 2.6 : -2.2}deg)`; });
+  const p = max ? y / max : 0, end = p > .985; const say = 'duck' + (end || (pan ? y > vw * .5 : fSeen() && !wSeen()) ? ' out' : '') + (end ? ' bye' : ''); if (say !== said) duck.className = said = say;
+  const x = p * (vw - dw - 12) + 6; dist += Math.abs(x - px); if (Math.abs(x - px) > .15) face = x > px ? -1 : 1; px = x;
   const k = dist / 7, hop = end ? Math.abs(Math.sin(t * 5)) * 10 : 0; duck.style.transform = `translate(${x}px,${-Math.abs(Math.sin(k)) * 5 - hop}px)`; body.style.transform = `scaleX(${face}) rotate(${Math.sin(k) * 7}deg)`; legs.forEach((l, i) => { l.style.transform = `rotate(${Math.sin(k + i * 3.14) * 26}deg)`; });
 });
 
@@ -246,7 +247,7 @@ if (fine) {
 const ind = $('.nav nav i'), links = $$('.nav nav a'); let cur = null;
 const mark = () => { ind.style.width = cur ? cur.offsetWidth + 'px' : 0; if (cur) ind.style.left = cur.offsetLeft + 'px'; links.forEach(l => l === cur ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); };
 ind.style.transition = 'left .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1)';
-const spots2 = links.map(l => [l, $(l.getAttribute('href'))]); ScrollTrigger.create({ start: 0, end: 'max', onUpdate() { let c = null; spots2.forEach(([l, s]) => { if (s.getBoundingClientRect().top < innerHeight * .4) c = l; }); if (c !== cur) { cur = c; mark(); } } });
+const spots2 = links.map(l => [l, $(l.getAttribute('href')), 0]), find = () => spots2.forEach(s => { s[2] = (s[1].closest('.pin-spacer') || s[1]).getBoundingClientRect().top + scrollY; }); ScrollTrigger.addEventListener('refresh', find); find(); ScrollTrigger.create({ start: 0, end: 'max', onUpdate(st) { let c = null; const at = st.scroll() + innerHeight * .4; spots2.forEach(([l, , y]) => { if (y < at) c = l; }); if (c !== cur) { cur = c; mark(); } } });
 document.fonts?.ready.then(() => ScrollTrigger.refresh());
 // unpack the photos while nothing else is going on, not in the middle of a scroll
 const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); (function next(a) { const im = a.shift(); if (im) im.decode().catch(() => {}).then(() => idle(() => next(a))); })($$('main > :not(.hero) img')); addEventListener('load', () => ScrollTrigger.refresh());
