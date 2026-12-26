@@ -122,6 +122,7 @@ section{scroll-margin-top:0}
 .addon{border:2px dashed rgb(247 245 238/.45);padding:.35em .8em .5em;margin-top:.7em;border-radius:.8em}
 .case{position:relative;display:grid;gap:clamp(8px,.9vw,14px);grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;--ch:min(calc(var(--fs)*20.5),660px);height:var(--ch);width:calc(var(--ch)*1.62)}
 .case figure{position:relative;overflow:hidden;border-radius:clamp(20px,2.2vw,34px)}.case figure:first-of-type{grid-row:1/3}.case figure:last-of-type{grid-column:2/4}
+.case figure:last-of-type img{object-position:50% 14%}
 .case img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .8s var(--ease)}
 .case figure:first-of-type img{scale:1.42}
 @media(hover:hover){.case figure:hover img{transform:scale(1.07)}}
@@ -168,6 +169,17 @@ section{scroll-margin-top:0}
 .fan .card{position:absolute;left:50%;top:50%;width:min(18.2vw,42vh);margin:calc(min(18.2vw,42vh)*-.62) 0 0 calc(min(18.2vw,42vh)*-.5);will-change:transform}
 @media(hover:hover){.card:hover img{transform:scale(1.07)}}
 
+/* narrower screens: a stack of photos that scrolling deals through */
+.deck .sky-pin{height:100lvh;overflow:clip;border-radius:inherit}.deck .sky-in{position:relative;height:100svh;padding:0;display:block;--cw:min(74vw,39svh);--mid:53svh}
+.deck h2{position:absolute;left:0;right:0;top:max(78px,calc(var(--mid) - var(--cw)*.667 - 1.7em));text-align:center;white-space:nowrap;font-size:min(12.6vw,10.5svh)}
+.deck p{position:absolute;left:0;right:0;bottom:calc(var(--r)*.5 + 2.5svh);margin:auto;max-width:34em;text-align:center;font-size:clamp(1.05rem,2.3svh,1.25rem);line-height:1.3;text-wrap:balance}
+.deck .cards{position:absolute;inset:0;overflow:visible;padding:0;display:block}
+.deck .card{position:absolute;left:50%;top:var(--mid);width:var(--cw);margin:calc(var(--cw)*-.667) 0 0 calc(var(--cw)/-2);will-change:transform}
+/* chalk clouds on the wind */
+.clouds{display:none}.motion .clouds{display:block;position:absolute;inset:0;pointer-events:none}.sky-in{position:relative}
+.clouds svg{position:absolute;left:0;top:var(--y);width:max(var(--w),110px);fill:rgb(255 255 255/.1);stroke:rgb(248 245 236/.36);stroke-width:2.6;stroke-linecap:round;overflow:visible;will-change:transform;animation:wind var(--t) linear var(--o) infinite}
+@keyframes wind{from{transform:translateX(-30vw)}to{transform:translateX(105vw)}}
+
 /* ---------- food ---------- */
 .food{z-index:4;background:var(--red);color:#fff6ee;padding:0}
 .food-in{padding:var(--sec) var(--x) calc(var(--sec) + var(--r))}
@@ -195,7 +207,7 @@ section{scroll-margin-top:0}
 @media(max-aspect-ratio:1/1){
   .motion .food-in{--p:min(80vw,46svh);--cx:50vw;--cy:calc(66svh + var(--p)*1.06);--a:270deg}
   .motion .food h2{top:max(11svh,78px);max-width:none}
-  .motion .dishes li{width:auto;right:var(--x);top:calc(max(11svh,78px) + 3.4em);transform:none}.motion .dishes h3{font-size:clamp(2.7rem,12.4vw,6.4rem)}.motion .dishes p{margin-top:10px;font-size:1.08rem}
+  .motion .dishes li{width:auto;right:var(--x);top:calc(max(11svh,78px) + 3.4em);transform:none}.motion .dishes h3{font-size:clamp(2.6rem,min(12.4vw,8.4svh),6.4rem)}.motion .dishes p{margin-top:10px;font-size:1.08rem}
 }
 
 /* ---------- the wall ---------- */
@@ -235,6 +247,19 @@ section{scroll-margin-top:0}
 @media(min-width:860px){.wall .in{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
 .wall .side{display:none}@media(min-width:1180px){.wall .in{grid-template-columns:minmax(0,.86fr) minmax(0,1fr) 220px}.wall .side{display:block}}
 
+/* arrivals */
+@keyframes toss{from{opacity:0;transform:translateY(110px) rotate(var(--tr)) scale(.82)}60%{opacity:1}}
+@keyframes slide{from{opacity:0;transform:translateX(-46px)}}
+@keyframes chalked{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
+@keyframes starred{from{transform:scale(0) rotate(-160deg)}}
+@keyframes drive{0%{transform:translateX(85%) rotate(3deg)}62%{transform:translateX(-5%) rotate(-2.4deg)}80%{transform:translateX(1.5%) rotate(.8deg)}}
+.motion :is(.toss,.slide,.board li,.board .run,.board .addon):not(.on,.on *){opacity:0}.motion .board:not(.on) :is(h3,h4),.motion .board:not(.on) .board-in::after{clip-path:inset(0 100% 0 0)}
+.motion .toss.on{animation:toss .85s cubic-bezier(.3,1.45,.5,1) backwards}.motion .bento .toss:nth-child(3n+2){animation-delay:.09s}.motion .bento .toss:nth-child(3n){animation-delay:.18s}.motion .case .toss:nth-of-type(n+2){animation-delay:.1s}.motion .case .toss:nth-of-type(n+3){animation-delay:.2s}
+.motion .slide.on{animation:slide .7s var(--ease) calc(var(--n)*70ms) backwards}
+.motion .board.on h3{animation:chalked .8s cubic-bezier(.5,0,.3,1) backwards}.motion .board.on h4{animation:chalked .6s cubic-bezier(.5,0,.3,1) .35s backwards}.motion .board.on .board-in::after{animation:chalked 1.3s cubic-bezier(.5,0,.2,1) backwards}
+.motion .board.on :is(li,.run,.addon){animation:slide .55s var(--ease) calc(.3s + var(--n,0)*42ms) backwards}.motion .board.on li svg{animation:starred .7s cubic-bezier(.3,1.8,.5,1) calc(.55s + var(--n,0)*42ms) backwards}
+.motion .t6.on img{animation:drive 1.5s cubic-bezier(.3,.7,.3,1) .15s backwards}
+
 /* hand-drawn wobble: three held poses, moved by the graphics card instead of being redrawn */
 @keyframes wig{0%,32%{transform:rotate(-.9deg)}33%,65%{transform:rotate(.7deg) translateY(1px)}66%,to{transform:rotate(.1deg) translateX(1px)}}
 .motion .pinup.live .note-card:not(.mine) svg{animation:wig .66s step-end infinite}.motion .pinup.live .note-card:nth-child(even) svg{animation-delay:-.27s}
@@ -250,7 +275,7 @@ section{scroll-margin-top:0}
 .ph::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgb(16 10 8/.86))}
 .ph figcaption{position:relative;z-index:2;margin-top:auto;color:#fff;padding:clamp(20px,2vw,32px);line-height:1.35}.stay .ph b{margin-bottom:6px}
 .t6{background:#fff}.t6 img{inset:0 0 auto;height:72%;object-fit:contain}.t6::after{display:none}.stay .t6 figcaption{color:var(--ink)}
-.strings{position:absolute;inset:0 0 auto;width:100%;height:62%;fill:none;stroke:var(--ink);stroke-width:3;overflow:visible}.t1 img{object-position:14% 50%}.t1::after{inset:30% 0 0;background:linear-gradient(transparent,rgb(20 14 10/.97) 62%)}@media(max-width:639px){.strings{height:17%}}.strings path{vector-effect:non-scaling-stroke}
+.strings{position:absolute;inset:0 0 auto;width:100%;height:62%;fill:none;stroke:var(--ink);stroke-width:3;overflow:visible}.stay .t1 img{inset:0;height:100%;object-position:12% 0}.t1::after{inset:48% 0 0;background:linear-gradient(transparent,rgb(20 14 10/.9) 72%)}@media(max-width:639px){.strings{height:17%}}.strings path{vector-effect:non-scaling-stroke}
 @media(min-width:1000px){.bento .t1,.bento .t6{min-height:0}.bento{grid-template-columns:1.15fr 1fr 1fr;grid-auto-rows:clamp(290px,25vw,390px)}.bento>.t1{grid-area:1/1/3/2}.bento>.t4{grid-area:3/1}.bento>.t5{grid-area:2/2/3/4}.bento>.t6{grid-area:3/2/4/4}}
 
 /* ---------- visit ---------- */

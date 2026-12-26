@@ -136,7 +136,7 @@ if (fine) {
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { duration: 1.3 }); try { history.replaceState(null, '', a.getAttribute('href')); } catch { /* previews inside another page don't allow it */ } t.tabIndex = -1; t.focus({ preventScroll: true }); }));
 }
 const seen = new WeakMap(), io = new IntersectionObserver(es => es.forEach(e => seen.set(e.target, e.isIntersecting)), { rootMargin: '10% 0px' }), watch = el => { io.observe(el); return () => seen.get(el); };
-const split = el => { const text = el.textContent; el.setAttribute('aria-label', text); el.setAttribute('role', 'heading'); el.setAttribute('aria-level', '2'); el.classList.add('split'); el.innerHTML = text.split(/[ \u00a0]/).map(w => `<span class="wd" aria-hidden="true">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' '); return $$('.ch', el); };
+const split = el => { const text = el.textContent; el.setAttribute('aria-label', text); el.setAttribute('role', 'heading'); el.setAttribute('aria-level', el.tagName[1]); el.classList.add('split'); el.innerHTML = text.split(/[ \u00a0]/).map(w => `<span class="wd" aria-hidden="true">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' '); return $$('.ch', el); };
 
 // arrival: the collage is stuck down piece by piece. Leaving: the hero stays put and whirls away while the menu slides over it
 gsap.from('.scrap', { scale: 0, rotation: -20, duration: .6, stagger: .09, delay: .1, ease: 'back.out(1.4)', clearProps: 'transform' });
@@ -147,6 +147,16 @@ const hc = $$('.ch', h1), scrib = $('.scrib path'), sl = scrib.getTotalLength();
 gsap.fromTo(hc, { clipPath: 'inset(-10% 105% -10% -5%)' }, { clipPath: 'inset(-10% -8% -10% -5%)', duration: .34, stagger: .085, delay: .15, ease: 'power1.inOut', clearProps: 'clipPath' }); // written, not faded
 gsap.fromTo(scrib, { strokeDasharray: sl, strokeDashoffset: sl }, { strokeDashoffset: 0, duration: .7, delay: 1.45, ease: 'power2.inOut' });
 gsap.from('.hero p, .hero .acts > *', { opacity: 0, y: 14, duration: .5, stagger: .08, delay: 1.1, ease: 'power3.out', clearProps: 'all' });
+// the pile never sits still: two neighbours hop over each other, or a new drink takes an empty spot. Tap one to make it jump
+{ let busy = true; const now = () => $$('img', collage), slot = m => ({ l: m.offsetLeft, t: m.offsetTop, h: m.offsetHeight, a: parseFloat(getComputedStyle(m).rotate) || 0 });
+  const go = (m, s, up) => { const o = slot(m), k = s.h / o.h, z = m.offsetWidth; return gsap.timeline().set(m, { zIndex: up ? 6 : 5 }).to(m, { x: s.l + z * k / 2 - o.l - z / 2, rotation: s.a - o.a, scale: k, duration: .75, ease: 'power2.inOut' }, 0).to(m, { y: s.t + s.h / 2 - o.t - o.h / 2 - s.h * (up ? .42 : .12), duration: .375, ease: 'power2.out' }, 0).to(m, { y: s.t + s.h / 2 - o.t - o.h / 2, duration: .375, ease: 'power2.in' }, .375); };
+  const trade = (a, b) => { const x = document.createComment(''); a.replaceWith(x); b.replaceWith(a); x.replaceWith(b); }, land = m => gsap.fromTo(m, { scaleY: .9, scaleX: 1.07, transformOrigin: '50% 100%' }, { scaleY: 1, scaleX: 1, duration: .6, ease: 'elastic.out(1,.4)', clearProps: 'all' });
+  const hop = i => { const m = now(), top = Math.min(14, m.length), row = i < 5 ? [0, 5] : i < 10 ? [5, 10] : [10, top], others = [...Array(top).keys()].slice(...row).filter(j => j !== i), a = m[i], b = m[others[Math.random() * others.length | 0]]; if (!a || !b) return; busy = true;
+    gsap.timeline({ onComplete() { gsap.set([a, b], { clearProps: 'all' }); trade(a, b); land(a); land(b); busy = false; } }).add(go(a, slot(b), true), 0).add(go(b, slot(a), false), 0); };
+  const fresh = i => { const m = now(), a = m[i], b = m[14 + Math.random() * (m.length - 14) | 0]; if (!b) return hop(i); busy = true; gsap.to(a, { y: -40, scale: 0, rotation: 25, duration: .35, ease: 'back.in(1.6)', onComplete() { gsap.set(a, { clearProps: 'all' }); trade(a, b); gsap.fromTo(b, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(1.8)', clearProps: 'all', onComplete() { busy = false; } }); } }); };
+  gsap.delayedCall(2.6, () => { busy = false; }); let turn = 0; const up = watch(collage);
+  setInterval(() => { if (!busy && up() && !document.hidden && scrollY < innerHeight * .4) (++turn % 3 ? hop : fresh)(Math.random() * 14 | 0); }, 1900);
+  collage.addEventListener('click', e => { const i = now().indexOf(e.target); if (i >= 0 && !busy) hop(i); }); }
 if (fine) { // the pile shifts with the pointer, nearer drinks more; letters lean out of its way
   const p = { x: 0, y: 0 }, set = () => { collage.style.setProperty('--px', p.x.toFixed(3)); collage.style.setProperty('--py', p.y.toFixed(3)); }, px = gsap.quickTo(p, 'x', { duration: .9, ease: 'power3', onUpdate: set }), py = gsap.quickTo(p, 'y', { duration: .9, ease: 'power3', onUpdate: set });
   hero.addEventListener('pointermove', e => { px(e.clientX / innerWidth * -2 + 1); py(e.clientY / innerHeight * -2 + 1); });
@@ -186,13 +196,26 @@ mm.add('(min-width:900px) and (min-height:560px) and (min-aspect-ratio:1/1)', ()
   tl.to({}, { duration: .45 }); under(tl, '.sky-in', 1.12);
   return () => { sky.classList.remove('fan'); next.classList.remove('covers'); };
 });
+mm.add('(min-height:560px) and (max-width:899px), (min-height:560px) and (max-aspect-ratio:999/1000)', () => { // narrower screens: a stack of photos, scrolling throws the top one off
+  const sky = $('.sky'), cards = $$('.card'), next = $('.food'), n = cards.length; sky.classList.add('deck'); next.classList.add('covers');
+  const w = () => cards[0].offsetWidth, rest = r => ({ scale: 1 - r * .05, y: () => r * w() * .04, rotation: r ? (r % 2 ? 4 : -3.5) : 0 });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.sky-pin', refreshPriority: 2, start: 'top top', end: () => '+=' + innerHeight * 3.6, pin: true, scrub: fine ? true : .35, invalidateOnRefresh: true } });
+  cards.forEach((c, i) => gsap.set(c, { zIndex: n - i, transformOrigin: '50% 90%', ...rest(i), y: rest(i).y() }));
+  for (let k = 0; k < n - 1; k++) { const t = .3 + k * 1.05, s = k % 2 ? -1 : 1;
+    tl.to(cards[k], { x: () => s * (innerWidth / 2 + w()), y: () => -w() * .25, rotation: s * 32, duration: .95, ease: 'power1.in' }, t);
+    for (let j = k + 1; j < n; j++) tl.to(cards[j], { ...rest(j - k - 1), duration: .6, ease: 'back.out(1.5)' }, t + .28); }
+  tl.to({}, { duration: .4 }); under(tl, '.sky-in', 1.25);
+  gsap.from('.cards', { y: () => innerHeight * .3, rotation: 9, scale: .8, ease: 'power2.out', scrollTrigger: { trigger: '.sky', start: 'top 85%', end: 'top 5%', scrub: true } });
+  return () => { sky.classList.remove('deck'); next.classList.remove('covers'); };
+});
+const dish = $$('.dishes h3').map(split);
 mm.add('all', () => { // the lazy Susan turns one dish at a time
   const next = $('.wall'), li = $$('.dishes li'), im = $$('.wheel img'); next.classList.add('covers');
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.food-pin', refreshPriority: 1, start: 'top top', end: () => '+=' + innerHeight * 4, pin: true, scrub: fine ? true : .35, invalidateOnRefresh: true } });
   const size = () => { const at = gsap.getProperty('.wheel', 'rotation') / -90; im.forEach((m, i) => m.style.setProperty('--s', .74 + .26 * Math.max(0, 1 - Math.abs(at - i)))); }; tl.eventCallback('onUpdate', size); size(); gsap.set(li, { autoAlpha: i => i ? 0 : 1 });
   for (let i = 0; i < 3; i++) { const t = .35 + i * 1.35;
     tl.to('.wheel', { rotation: -90 * (i + 1), duration: 1, ease: 'power2.inOut' }, t)
-      .to(li[i], { autoAlpha: 0, y: -70, duration: .32, ease: 'power2.in' }, t + .05).fromTo(li[i + 1], { autoAlpha: 0, y: 90 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out' }, t + .55); }
+      .to(li[i], { autoAlpha: 0, y: -70, duration: .32, ease: 'power2.in' }, t + .05).fromTo(li[i + 1], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: .3, ease: 'power3.out' }, t + .5).fromTo(dish[i + 1], { yPercent: 95, rotation: n => n % 2 ? 16 : -12 }, { yPercent: 0, rotation: 0, duration: .34, stagger: .012, ease: 'back.out(1.9)' }, t + .5); }
   tl.to({}, { duration: .35 }); under(tl, '.food-in', 1.6);
   return () => next.classList.remove('covers');
 });
@@ -203,8 +226,15 @@ $$('[data-in]').forEach(h => { const ch = split(h), kind = h.dataset.in, st = { 
   if (kind === 'tape') gsap.from(ch, { scale: 0, rotation: () => gsap.utils.random(-50, 50), duration: .6, stagger: { each: .02, from: 'random' }, ease: 'back.out(2.2)', onComplete, scrollTrigger: st });
   if (kind === 'wave') gsap.from(ch, { yPercent: 60, scaleY: .2, transformOrigin: '50% 100%', duration: 1.1, stagger: .05, ease: 'elastic.out(1,.45)', onComplete, scrollTrigger: st }); });
 
+// arrivals: boards are chalked in row by row, photos and tiles are tossed onto the table (the moves are in the stylesheet)
+$$('.board').forEach(b => $$('ul,.run,.addon', b).forEach((u, k) => [...(u.matches('ul') ? u.children : [u])].forEach((l, i) => l.style.setProperty('--n', i + k * 2))));
+$$('.case figure,.bento .tile,.shots .tile').forEach((t, i) => { t.classList.add('toss'); t.style.setProperty('--tr', [-9, 7, -6, 10][i % 4] + 'deg'); }); $$('.hours tr,.info address,.info .acts,footer nav a').forEach((r, i) => { r.classList.add('slide'); r.style.setProperty('--n', i); });
+{ const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); e.target.classList.add('on'); } }), { threshold: .14 }); $$('.board,.toss,.slide').forEach(e => o.observe(e)); }
+if (fine) $$('.card,.toss').forEach(c => { gsap.set(c, { transformPerspective: 900 }); const rx = gsap.quickTo(c, 'rotationX', { duration: .6, ease: 'power3' }), ry = gsap.quickTo(c, 'rotationY', { duration: .6, ease: 'power3' }); // they tip toward the pointer
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 13); rx(((e.clientY - r.top) / r.height - .5) * -11); }); c.addEventListener('pointerleave', () => { rx(0); ry(0); }); });
+
 // photos drift inside their frames
-$$('.ph:not(.t6) img').forEach(i => gsap.fromTo(i, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: i.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
+$$('.ph:not(.t6,.t1) img').forEach(i => gsap.fromTo(i, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: i.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
 
 // the wall: doodles are slapped on, wiggle like hand-drawn cartoons, and can be flicked around
 const doodles = $$('.note-card:not(.mine)');
