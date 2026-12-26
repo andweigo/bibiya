@@ -76,10 +76,13 @@ section{scroll-margin-top:0}
 /* ---------- menu ---------- */
 .menu{z-index:2;background:var(--board) url(assets/board-green.webp) center/1500px;color:var(--chalk);padding-bottom:0}
 .menu .stage{padding-bottom:calc(var(--sec) + var(--r))}
-.band{position:relative;height:clamp(150px,17vw,250px);overflow:clip;overflow-clip-margin:content-box;border-radius:var(--r) var(--r) 0 0}
+.band{position:relative;height:clamp(150px,18.5vw,300px);overflow:clip;overflow-clip-margin:content-box;border-radius:var(--r) var(--r) 0 0}
 .rib{position:absolute;left:-6vw;width:max-content;display:flex;align-items:center;white-space:nowrap;font:400 clamp(1.9rem,4.2vw,4rem)/1 var(--fat);padding:.32em 0 .36em}
 .rib span{display:flex;align-items:center}.rib svg{width:.9em;height:.9em;margin:0 .42em;overflow:visible}
-.r1{background:var(--liq);color:var(--chalk);top:22%;transform:rotate(-2.2deg);z-index:1}.r2{background:var(--yellow);color:var(--ink);top:44%;transform:rotate(2.6deg)}
+.r1{background:var(--liq);color:var(--chalk);top:10%;rotate:-1.6deg;z-index:1}.r2{background:var(--yellow);color:var(--ink);top:55%;rotate:1.2deg}
+/* one steady speed, whatever the scroll does: four copies, so a quarter of the way along looks the same as the start */
+.rib{transform-origin:56vw 50%}.motion .rib{will-change:transform;animation:rib 27s linear infinite}.motion .r2{animation-direction:reverse}
+@keyframes rib{from{transform:translateX(-25%)}to{transform:none}}
 .stage{position:relative}
 .stage-in{position:relative;padding-top:clamp(84px,9vw,120px)}
 .garland{position:absolute;left:0;top:0;width:100%;height:150px;pointer-events:none}

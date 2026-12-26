@@ -253,15 +253,14 @@ const ring = (s, x, a) => { s.x = x; s.a = a; s.t = 0; }; t5.addEventListener('p
 t5.addEventListener('click', () => strings.forEach((s, i) => gsap.delayedCall(i * .06, ring, [s, 200, 20]))); ScrollTrigger.create({ trigger: t5, start: 'top 70%', onEnter: () => t5.click() });
 gsap.ticker.add((t, dt) => strings.forEach((s, i) => { if (Math.abs(s.a) < .05) return; s.t += dt / 1000; s.a *= Math.exp(-dt / 520); s.p.setAttribute('d', `M0 ${s.y}Q${s.x} ${s.y + s.a * 2 * Math.cos(s.t * (62 - i * 6))} 400 ${s.y}`); }));
 
-// one speedometer drives everything that hangs, rolls or waddles
-const sign = $('.sign'), hang = $('.hang'), duck = $('.duck'), body = $('svg', duck), legs = $$('.legs path', duck), ribs = $$('.rib').map(r => ({ r, x: 0 })), gSeen = watch($('.stage')), rSeen = watch($('.band')), sSeen = watch(sign), hSeen = watch($('.wall .side')), foot = $('footer'), fSeen = watch($('.dishes')), wSeen = watch($('.wall-copy'));
+// one speedometer drives everything that hangs or waddles
+const sign = $('.sign'), hang = $('.hang'), duck = $('.duck'), body = $('svg', duck), legs = $$('.legs path', duck), gSeen = watch($('.stage')), sSeen = watch(sign), hSeen = watch($('.wall .side')), foot = $('footer'), fSeen = watch($('.dishes')), wSeen = watch($('.wall-copy'));
 let y0 = scrollY, v = 0, sw = 0, sv = 0, px = 0, dist = 0, face = -1, max = 1, dw = 60, vw = innerWidth, pan = false, gt = 0, said = '';
-const remeasure = () => { max = document.documentElement.scrollHeight - innerHeight; dw = duck.offsetWidth; vw = innerWidth; pan = !!$('.menu.pan'); ribs.forEach(b => { b.w = b.r.scrollWidth / 4; }); }; ScrollTrigger.addEventListener('refresh', remeasure); remeasure(); // sizes are read here only, never inside a frame
+const remeasure = () => { max = document.documentElement.scrollHeight - innerHeight; dw = duck.offsetWidth; vw = innerWidth; pan = !!$('.menu.pan'); }; ScrollTrigger.addEventListener('refresh', remeasure); remeasure(); // sizes are read here only, never inside a frame
 gsap.ticker.add((t, dt) => {
   const y = scrollY, d = y - y0, f = Math.min(dt, 40) / 1000; y0 = y; v += (cl(-60, 60, d) - v) * .12; sv += (-sw * 46 - sv * 2.1 + v * 1.1) * f; sw += sv * f; // damped pendulum
   if (gSeen() && (gt = !gt)) garland(cl(-1.6, 1.6, sw * 1.6) + Math.sin(t * 1.1) * .1, cl(-1, 1, v / 30));
   if (sSeen()) sign.style.transform = `rotate(${sw * 7 + Math.sin(t * 1.4) * .7}deg)`; if (hSeen()) hang.style.transform = `rotate(${2 + sw * 6 + Math.sin(t * 1.2) * .6}deg)`;
-  if (rSeen()) ribs.forEach((b, i) => { const w = b.w; b.x = (b.x + (i ? -1 : 1) * (1.1 + Math.abs(v) * .28) * dt / 16) % w; b.r.style.transform = `translateX(${(i ? 0 : -w) + b.x}px) rotate(${i ? 2.6 : -2.2}deg)`; });
   const p = max ? y / max : 0, end = p > .985; const say = 'duck' + (end || (pan ? y > vw * .5 : fSeen() && !wSeen()) ? ' out' : '') + (end ? ' bye' : ''); if (say !== said) duck.className = said = say;
   const x = p * (vw - dw - 12) + 6; dist += Math.abs(x - px); if (Math.abs(x - px) > .15) face = x > px ? -1 : 1; px = x;
   const k = dist / 7, hop = end ? Math.abs(Math.sin(t * 5)) * 10 : 0; duck.style.transform = `translate(${x}px,${-Math.abs(Math.sin(k)) * 5 - hop}px)`; body.style.transform = `scaleX(${face}) rotate(${Math.sin(k) * 7}deg)`; legs.forEach((l, i) => { l.style.transform = `rotate(${Math.sin(k + i * 3.14) * 26}deg)`; });
