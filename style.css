@@ -73,6 +73,17 @@ section{scroll-margin-top:0}
 }
 @media(max-height:520px) and (min-aspect-ratio:1/1){.hero{--f:min(9.4vw,24svh);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:14px 0 calc(var(--r) + 8px) max(var(--x),110px)}.hero h1 br.p{display:none}.scrib{display:none}.hero p{font-size:1.1rem;margin-top:6px}.hero .acts{margin-top:8px}.go,.way{min-height:44px}.hero{--ch:min(66svh,40vw)}.collage{margin-top:44px}}
 
+/* the hero's entrance: only moves the graphics card can do by itself */
+.pre .hero-copy>*,.wait .collage img{opacity:0}
+@keyframes wipe{from{clip-path:inset(-15% 105% -15% -6%)}to{clip-path:inset(-15% -8% -15% -6%)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes dealt{from{opacity:0;transform:translateY(120px) rotate(var(--sp,16deg)) scale(.62)}45%{opacity:1}}
+@keyframes scribble{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
+.enter h1>span{animation:wipe .5s cubic-bezier(.55,0,.3,1) .05s backwards}.enter h1>span:nth-of-type(2){animation-delay:.3s}.enter h1>span:nth-of-type(3){animation-delay:.5s}
+.enter .scrib path{stroke-dasharray:1 1.1;animation:scribble .6s cubic-bezier(.5,0,.3,1) .9s backwards}
+.enter p,.enter .acts>*{animation:rise .6s var(--ease) .65s backwards}.enter .acts>*{animation-delay:.78s}.enter .acts>*+*{animation-delay:.86s}
+.enter .collage img{animation:dealt .7s cubic-bezier(.25,1.3,.45,1) calc(.28s + var(--k,0)*48ms) backwards}.enter .collage img:nth-of-type(even){--sp:-16deg}
+
 /* ---------- menu ---------- */
 .menu{z-index:2;background:var(--board) url(assets/board-green.webp) center/1500px;color:var(--chalk);padding-bottom:0}
 .menu .stage{padding-bottom:calc(var(--sec) + var(--r))}
@@ -251,17 +262,17 @@ section{scroll-margin-top:0}
 @media(min-width:860px){.wall .in{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
 .wall .side{display:none}@media(min-width:1180px){.wall .in{grid-template-columns:minmax(0,.86fr) minmax(0,1fr) 220px}.wall .side{display:block}}
 
-/* arrivals */
+/* arrivals: .on makes it visible for good, .landing is only there while it moves (a resize re-wraps pinned scenes, which would replay it) */
 @keyframes toss{from{opacity:0;transform:translateY(110px) rotate(var(--tr)) scale(.82)}60%{opacity:1}}
 @keyframes slide{from{opacity:0;transform:translateX(-46px)}}
 @keyframes chalked{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
 @keyframes drive{0%{transform:translateX(85%) rotate(3deg)}62%{transform:translateX(-5%) rotate(-2.4deg)}80%{transform:translateX(1.5%) rotate(.8deg)}}
 .motion :is(.toss,.slide,.board li,.board .run,.board .addon):not(.on,.on *){opacity:0}.motion .board:not(.on) :is(h3,h4),.motion .board:not(.on) .board-in::after{clip-path:inset(0 100% 0 0)}
-.motion .toss.on{animation:toss .85s cubic-bezier(.3,1.45,.5,1) backwards}.motion .bento .toss:nth-child(3n+2){animation-delay:.09s}.motion .bento .toss:nth-child(3n){animation-delay:.18s}.motion .case .toss:nth-of-type(n+2){animation-delay:.1s}.motion .case .toss:nth-of-type(n+3){animation-delay:.2s}
-.motion .slide.on{animation:slide .7s var(--ease) calc(var(--n)*70ms) backwards}
-.motion .board.on h3{animation:chalked .8s cubic-bezier(.5,0,.3,1) backwards}.motion .board.on h4{animation:chalked .6s cubic-bezier(.5,0,.3,1) .35s backwards}.motion .board.on .board-in::after{animation:chalked 1.3s cubic-bezier(.5,0,.2,1) backwards}
-.motion .board.on :is(li,.run,.addon){animation:slide .55s var(--ease) calc(.3s + var(--n,0)*42ms) backwards}
-.motion .t6.on img{animation:drive 1.5s cubic-bezier(.3,.7,.3,1) .15s backwards}
+.motion .toss.landing{animation:toss .85s cubic-bezier(.3,1.45,.5,1) backwards}.motion .bento .toss:nth-child(3n+2){animation-delay:.09s}.motion .bento .toss:nth-child(3n){animation-delay:.18s}.motion .case .toss:nth-of-type(n+2){animation-delay:.1s}.motion .case .toss:nth-of-type(n+3){animation-delay:.2s}
+.motion .slide.landing{animation:slide .7s var(--ease) calc(var(--n)*70ms) backwards}
+.motion .board.landing h3{animation:chalked .8s cubic-bezier(.5,0,.3,1) backwards}.motion .board.landing h4{animation:chalked .6s cubic-bezier(.5,0,.3,1) .35s backwards}.motion .board.landing .board-in::after{animation:chalked 1.3s cubic-bezier(.5,0,.2,1) backwards}
+.motion .board.landing :is(li,.run,.addon){animation:slide .55s var(--ease) calc(.3s + var(--n,0)*42ms) backwards}
+.motion .t6.landing img{animation:drive 1.5s cubic-bezier(.3,.7,.3,1) .15s backwards}
 
 /* hand-drawn wobble: three held poses, moved by the graphics card instead of being redrawn */
 @keyframes wig{0%,32%{transform:rotate(-.9deg)}33%,65%{transform:rotate(.7deg) translateY(1px)}66%,to{transform:rotate(.1deg) translateX(1px)}}

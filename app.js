@@ -127,7 +127,7 @@ addEventListener('resize', () => { garland.w = 0; }); garland(0, 0);
 const words = ['kape', 'matcha', 'merienda', 'cake', 'tambay', 'kwentuhan'], bit = i => i % 2 ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l3 7 7.5.8-5.7 5 1.7 7.5-6.5-4-6.5 4 1.7-7.5-5.7-5L9 8z"/></svg>' : $('.duck svg').outerHTML;
 $$('.rib').forEach((r, k) => { const one = '<span>' + words.map((w, i) => w + bit(i + k)).join('') + '</span>'; r.innerHTML = one.repeat(4); $$('svg', r).forEach(v => { if (v.querySelector('.legs')) v.style.cssText = 'fill:none;stroke:#1b1a1c;stroke-width:5;stroke-linejoin:round;stroke-linecap:round'; }); });
 if (!window.gsap || calm) { addEventListener('resize', () => garland(0, 0)); return; }
-gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin); ScrollTrigger.config({ ignoreMobileResize: true });
+gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin); ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,resize' }); // on load it is measured once, by hand, below
 document.documentElement.classList.add('motion');
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches, { clamp: cl } = gsap.utils;
 if (fine) {
@@ -138,15 +138,10 @@ if (fine) {
 const seen = new WeakMap(), io = new IntersectionObserver(es => es.forEach(e => seen.set(e.target, e.isIntersecting)), { rootMargin: '10% 0px' }), watch = el => { io.observe(el); return () => seen.get(el); };
 const split = el => { const text = el.textContent; el.setAttribute('aria-label', text); el.setAttribute('role', 'heading'); el.setAttribute('aria-level', el.tagName[1]); el.classList.add('split'); el.innerHTML = text.split(/[ \u00a0]/).map(w => `<span class="wd" aria-hidden="true">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' '); return $$('.ch', el); };
 
-// arrival: the collage is stuck down piece by piece. Leaving: the hero stays put and whirls away while the menu slides over it
-gsap.from('.scrap', { scale: 0, rotation: -20, duration: .6, stagger: .09, delay: .1, ease: 'back.out(1.4)', clearProps: 'transform' });
-gsap.from('.collage img', { y: 120, scale: .55, rotation: () => gsap.utils.random(-40, 40), opacity: 0, duration: .75, stagger: .055, delay: .3, ease: 'back.out(1.5)', clearProps: 'transform,opacity' });
+// the hero's entrance lives in the stylesheet and starts at the bottom of this file, once everything is measured. Leaving: the hero stays put and whirls away while the menu slides over it
 const h1 = $('.hero h1'), names = $$('span', h1); h1.setAttribute('aria-label', 'Hello mga bibi!'); h1.classList.add('split');
 names.forEach(w => { w.setAttribute('aria-hidden', 'true'); w.innerHTML = [...w.textContent].map(c => `<span class="ch">${c}</span>`).join(''); });
-const hc = $$('.ch', h1), scrib = $('.scrib path'), sl = scrib.getTotalLength();
-gsap.fromTo(hc, { clipPath: 'inset(-10% 105% -10% -5%)' }, { clipPath: 'inset(-10% -8% -10% -5%)', duration: .34, stagger: .085, delay: .15, ease: 'power1.inOut', clearProps: 'clipPath' }); // written, not faded
-gsap.fromTo(scrib, { strokeDasharray: sl, strokeDashoffset: sl }, { strokeDashoffset: 0, duration: .7, delay: 1.45, ease: 'power2.inOut' });
-gsap.from('.hero p, .hero .acts > *', { opacity: 0, y: 14, duration: .5, stagger: .08, delay: 1.1, ease: 'power3.out', clearProps: 'all' });
+const hc = $$('.ch', h1); $$('img', collage).forEach((m, i) => m.style.setProperty('--k', i)); let settled = () => {};
 // the pile never sits still: two neighbours hop over each other, or a new drink takes an empty spot. Tap one to make it jump
 { let busy = true; const now = () => $$('img', collage), slot = m => ({ l: m.offsetLeft, t: m.offsetTop, h: m.offsetHeight, a: parseFloat(getComputedStyle(m).rotate) || 0 });
   const go = (m, s, up) => { const o = slot(m), k = s.h / o.h, z = m.offsetWidth; return gsap.timeline().set(m, { zIndex: up ? 6 : 5 }).to(m, { x: s.l + z * k / 2 - o.l - z / 2, rotation: s.a - o.a, scale: k, duration: .75, ease: 'power2.inOut' }, 0).to(m, { y: s.t + s.h / 2 - o.t - o.h / 2 - s.h * (up ? .42 : .12), duration: .375, ease: 'power2.out' }, 0).to(m, { y: s.t + s.h / 2 - o.t - o.h / 2, duration: .375, ease: 'power2.in' }, .375); };
@@ -154,7 +149,7 @@ gsap.from('.hero p, .hero .acts > *', { opacity: 0, y: 14, duration: .5, stagger
   const hop = i => { const m = now(), top = Math.min(14, m.length), row = i < 5 ? [0, 5] : i < 10 ? [5, 10] : [10, top], others = [...Array(top).keys()].slice(...row).filter(j => j !== i), a = m[i], b = m[others[Math.random() * others.length | 0]]; if (!a || !b) return; busy = true;
     gsap.timeline({ onComplete() { gsap.set([a, b], { clearProps: 'all' }); trade(a, b); land(a); land(b); busy = false; } }).add(go(a, slot(b), true), 0).add(go(b, slot(a), false), 0); };
   const fresh = i => { const m = now(), a = m[i], b = m[14 + Math.random() * (m.length - 14) | 0]; if (!b) return hop(i); busy = true; gsap.to(a, { y: -40, scale: 0, rotation: 25, duration: .35, ease: 'back.in(1.6)', onComplete() { gsap.set(a, { clearProps: 'all' }); trade(a, b); gsap.fromTo(b, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(1.8)', clearProps: 'all', onComplete() { busy = false; } }); } }); };
-  gsap.delayedCall(2.6, () => { busy = false; }); let turn = 0; const up = watch(collage);
+  settled = () => { busy = false; }; let turn = 0; const up = watch(collage);
   setInterval(() => { if (!busy && up() && !document.hidden && scrollY < innerHeight * .4) (++turn % 3 ? hop : fresh)(Math.random() * 14 | 0); }, 1900);
   collage.addEventListener('click', e => { const i = now().indexOf(e.target); if (i >= 0 && !busy) hop(i); }); }
 if (fine) { // the pile shifts with the pointer, nearer drinks more; letters lean out of its way
@@ -229,7 +224,7 @@ $$('[data-in]').forEach(h => { const ch = split(h), kind = h.dataset.in, st = { 
 // arrivals: boards are chalked in row by row, photos and tiles are tossed onto the table (the moves are in the stylesheet)
 $$('.board').forEach(b => $$('ul,.run,.addon', b).forEach((u, k) => [...(u.matches('ul') ? u.children : [u])].forEach((l, i) => l.style.setProperty('--n', i + k * 2))));
 $$('.case figure,.bento .tile,.shots .tile').forEach((t, i) => { t.classList.add('toss'); t.style.setProperty('--tr', [-9, 7, -6, 10][i % 4] + 'deg'); }); $$('.hours tr,.info address,.info .acts,footer nav a').forEach((r, i) => { r.classList.add('slide'); r.style.setProperty('--n', i); });
-{ const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); e.target.classList.add('on'); } }), { threshold: .14 }); $$('.board,.toss,.slide').forEach(e => o.observe(e)); }
+{ const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); e.target.classList.add('on', 'landing'); setTimeout(() => e.target.classList.remove('landing'), 3000); } }), { threshold: .14 }); $$('.board,.toss,.slide').forEach(e => o.observe(e)); }
 if (fine) $$('.card,.toss').forEach(c => c.addEventListener('pointerenter', () => { gsap.set(c, { transformPerspective: 900 }); const rx = gsap.quickTo(c, 'rotationX', { duration: .6, ease: 'power3' }), ry = gsap.quickTo(c, 'rotationY', { duration: .6, ease: 'power3' }); // they tip toward the pointer
   c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 13); rx(((e.clientY - r.top) / r.height - .5) * -11); }); c.addEventListener('pointerleave', () => { rx(0); ry(0); }); }, { once: true }));
 
@@ -279,7 +274,12 @@ const ind = $('.nav nav i'), links = $$('.nav nav a'); let cur = null;
 const mark = () => { ind.style.width = cur ? cur.offsetWidth + 'px' : 0; if (cur) ind.style.left = cur.offsetLeft + 'px'; links.forEach(l => l === cur ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); };
 ind.style.transition = 'left .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1)';
 const spots2 = links.map(l => [l, $(l.getAttribute('href')), 0]), find = () => spots2.forEach(s => { s[2] = (s[1].closest('.pin-spacer') || s[1]).getBoundingClientRect().top + scrollY; }); ScrollTrigger.addEventListener('refresh', find); find(); ScrollTrigger.create({ start: 0, end: 'max', onUpdate(st) { let c = null; const at = st.scroll() + innerHeight * .4; spots2.forEach(([l, , y]) => { if (y < at) c = l; }); if (c !== cur) { cur = c; mark(); } } });
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
-// unpack the photos while nothing else is going on, not in the middle of a scroll
-const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); (function next(a) { const im = a.shift(); if (im) im.decode().catch(() => {}).then(() => idle(() => next(a))); })($$('main > :not(.hero) img')); addEventListener('load', () => ScrollTrigger.refresh());
+// opening: measure the page once, then let the hero in; the drinks follow when their pictures are unpacked. Photos further down are fetched and unpacked after that, while nothing else is going on
+const root = document.documentElement.classList, within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]), idle = window.requestIdleCallback || (f => setTimeout(f, 60)), unpack = m => m.decode().catch(() => {});
+const warm = a => { const m = a.shift(); if (m) { m.loading = 'eager'; unpack(m).then(() => idle(() => warm(a))); } };
+within(document.fonts.ready, 1500).then(() => { ScrollTrigger.refresh(); return within(Promise.all($$('img', collage).slice(0, 14).map(unpack)), 2500); }).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+  if (root.contains('pre')) { root.remove('pre', 'wait'); hero.classList.add('enter'); }
+  setTimeout(() => { hero.classList.remove('enter'); settled(); warm($$('main > :not(.hero) img')); }, 2300);
+})));
+addEventListener('load', () => { if (Math.abs(document.documentElement.scrollHeight - innerHeight - max) > 2) ScrollTrigger.refresh(); });
 })();
