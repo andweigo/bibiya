@@ -196,10 +196,10 @@ mm.add('all', () => { // the lazy Susan turns one dish at a time
 });
 
 // headings: each arrives in its own way
-$$('[data-in]').forEach(h => { const ch = split(h), kind = h.dataset.in, st = { trigger: h, start: 'top 84%' };
-  if (kind === 'rise') gsap.from(ch, { yPercent: 120, rotation: i => (i % 2 ? 14 : -10), opacity: 0, duration: .8, stagger: .022, ease: 'back.out(1.8)', scrollTrigger: st });
-  if (kind === 'tape') gsap.from(ch, { scale: 0, rotation: () => gsap.utils.random(-50, 50), duration: .6, stagger: { each: .02, from: 'random' }, ease: 'back.out(2.2)', scrollTrigger: st });
-  if (kind === 'wave') gsap.from(ch, { yPercent: 60, scaleY: .2, transformOrigin: '50% 100%', duration: 1.1, stagger: .05, ease: 'elastic.out(1,.45)', scrollTrigger: st }); });
+$$('[data-in]').forEach(h => { const ch = split(h), kind = h.dataset.in, st = { trigger: h, start: 'top 84%' }, text = h.getAttribute('aria-label'), onComplete = () => { h.textContent = text; h.classList.remove('split'); ['role', 'aria-level', 'aria-label'].forEach(a => h.removeAttribute(a)); }; // back to plain text once it has landed
+  if (kind === 'rise') gsap.from(ch, { yPercent: 120, rotation: i => (i % 2 ? 14 : -10), opacity: 0, duration: .8, stagger: .022, ease: 'back.out(1.8)', onComplete, scrollTrigger: st });
+  if (kind === 'tape') gsap.from(ch, { scale: 0, rotation: () => gsap.utils.random(-50, 50), duration: .6, stagger: { each: .02, from: 'random' }, ease: 'back.out(2.2)', onComplete, scrollTrigger: st });
+  if (kind === 'wave') gsap.from(ch, { yPercent: 60, scaleY: .2, transformOrigin: '50% 100%', duration: 1.1, stagger: .05, ease: 'elastic.out(1,.45)', onComplete, scrollTrigger: st }); });
 
 // photos drift inside their frames
 $$('.ph:not(.t6) img').forEach(i => gsap.fromTo(i, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: i.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
@@ -208,8 +208,7 @@ $$('.ph:not(.t6) img').forEach(i => gsap.fromTo(i, { yPercent: -6 }, { yPercent:
 const doodles = $$('.note-card:not(.mine)');
 gsap.from(doodles, { scale: 1.5, opacity: 0, rotation: () => gsap.utils.random(-30, 30), duration: .5, stagger: .07, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.pinup', start: 'top 82%' } });
 doodles.forEach(d => Draggable.create(d, { type: 'x,y', bounds: '.pinup', edgeResistance: .7, inertia: true, zIndexBoost: true, allowNativeTouchScrolling: true, onPress() { gsap.to(d, { scale: 1.08, duration: .2 }); }, onRelease() { gsap.to(d, { scale: 1, duration: .5, ease: 'elastic.out(1,.4)' }); } }));
-const boils = [$('#boil'), $('#wob feTurbulence')], wiggly = [watch($('.pinup')), watch($('.bento'))]; let bt = 0;
-gsap.ticker.add(t => { if (t - bt > .15 && wiggly.some(f => f())) { bt = t; boils.forEach(b => b.setAttribute('seed', 1 + Math.floor(t * 6.6) % 4)); } });
+new IntersectionObserver(([e]) => $('.pinup').classList.toggle('live', e.isIntersecting)).observe($('.pinup'));
 
 // stay a while: the cake gets painted, the corn pops, the bubble nags, the strings ring
 const loop = { repeat: -1, paused: true }, paint = $$('.paint path'), L = paint.map(p => p.getTotalLength());
@@ -248,5 +247,7 @@ const ind = $('.nav nav i'), links = $$('.nav nav a'); let cur = null;
 const mark = () => { ind.style.width = cur ? cur.offsetWidth + 'px' : 0; if (cur) ind.style.left = cur.offsetLeft + 'px'; links.forEach(l => l === cur ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); };
 ind.style.transition = 'left .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1)';
 const spots2 = links.map(l => [l, $(l.getAttribute('href'))]); ScrollTrigger.create({ start: 0, end: 'max', onUpdate() { let c = null; spots2.forEach(([l, s]) => { if (s.getBoundingClientRect().top < innerHeight * .4) c = l; }); if (c !== cur) { cur = c; mark(); } } });
-document.fonts?.ready.then(() => ScrollTrigger.refresh()); addEventListener('load', () => ScrollTrigger.refresh());
+document.fonts?.ready.then(() => ScrollTrigger.refresh());
+// unpack the photos while nothing else is going on, not in the middle of a scroll
+const idle = window.requestIdleCallback || (f => setTimeout(f, 60)); (function next(a) { const im = a.shift(); if (im) im.decode().catch(() => {}).then(() => idle(() => next(a))); })($$('main > :not(.hero) img')); addEventListener('load', () => ScrollTrigger.refresh());
 })();
