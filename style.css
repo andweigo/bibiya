@@ -66,7 +66,7 @@ section{scroll-margin-top:0}
 .scrap{--d:.25;--l:-7%;--t:3%;--a:-4deg;width:118%;height:100%;--q:clamp(24px,3.1vw,46px);background:linear-gradient(90deg,rgb(196 28 44/.56) 50%,transparent 0) 0 0/calc(var(--q)*2) 100%,linear-gradient(rgb(196 28 44/.56) 50%,transparent 0) 0 0/100% calc(var(--q)*2),#fff6ee;border-radius:3px 9px 4px 8px;box-shadow:0 0 0 7px #fff6ee,0 26px 40px -10px rgb(3 22 16/.6)}
 .festive .nav .plain,html:not(.festive) .holiday-only{display:none}html:not(.festive) .shots .c{grid-column:1/-1;aspect-ratio:16/10}
 .hero h1 br.p{display:block}
-@media(max-width:680px),(max-aspect-ratio:4/5){
+@media(max-width:560px),(max-aspect-ratio:4/5){
   .hero{--f:min(19.6vw,13svh,190px);--ch:max(min(41svh,82vw),270px);grid-template-columns:minmax(0,1fr);align-content:space-between;gap:clamp(18px,3svh,36px);padding:clamp(80px,11svh,132px) var(--x) calc(var(--r) + 22px)}
   .hero h1 br.p{display:none}
   .collage{justify-self:center}.hero p{max-width:22em}
