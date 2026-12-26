@@ -252,13 +252,12 @@ section{scroll-margin-top:0}
 @keyframes toss{from{opacity:0;transform:translateY(110px) rotate(var(--tr)) scale(.82)}60%{opacity:1}}
 @keyframes slide{from{opacity:0;transform:translateX(-46px)}}
 @keyframes chalked{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
-@keyframes starred{from{transform:scale(0) rotate(-160deg)}}
 @keyframes drive{0%{transform:translateX(85%) rotate(3deg)}62%{transform:translateX(-5%) rotate(-2.4deg)}80%{transform:translateX(1.5%) rotate(.8deg)}}
 .motion :is(.toss,.slide,.board li,.board .run,.board .addon):not(.on,.on *){opacity:0}.motion .board:not(.on) :is(h3,h4),.motion .board:not(.on) .board-in::after{clip-path:inset(0 100% 0 0)}
 .motion .toss.on{animation:toss .85s cubic-bezier(.3,1.45,.5,1) backwards}.motion .bento .toss:nth-child(3n+2){animation-delay:.09s}.motion .bento .toss:nth-child(3n){animation-delay:.18s}.motion .case .toss:nth-of-type(n+2){animation-delay:.1s}.motion .case .toss:nth-of-type(n+3){animation-delay:.2s}
 .motion .slide.on{animation:slide .7s var(--ease) calc(var(--n)*70ms) backwards}
 .motion .board.on h3{animation:chalked .8s cubic-bezier(.5,0,.3,1) backwards}.motion .board.on h4{animation:chalked .6s cubic-bezier(.5,0,.3,1) .35s backwards}.motion .board.on .board-in::after{animation:chalked 1.3s cubic-bezier(.5,0,.2,1) backwards}
-.motion .board.on :is(li,.run,.addon){animation:slide .55s var(--ease) calc(.3s + var(--n,0)*42ms) backwards}.motion .board.on li svg{animation:starred .7s cubic-bezier(.3,1.8,.5,1) calc(.55s + var(--n,0)*42ms) backwards}
+.motion .board.on :is(li,.run,.addon){animation:slide .55s var(--ease) calc(.3s + var(--n,0)*42ms) backwards}
 .motion .t6.on img{animation:drive 1.5s cubic-bezier(.3,.7,.3,1) .15s backwards}
 
 /* hand-drawn wobble: three held poses, moved by the graphics card instead of being redrawn */

@@ -230,8 +230,8 @@ $$('[data-in]').forEach(h => { const ch = split(h), kind = h.dataset.in, st = { 
 $$('.board').forEach(b => $$('ul,.run,.addon', b).forEach((u, k) => [...(u.matches('ul') ? u.children : [u])].forEach((l, i) => l.style.setProperty('--n', i + k * 2))));
 $$('.case figure,.bento .tile,.shots .tile').forEach((t, i) => { t.classList.add('toss'); t.style.setProperty('--tr', [-9, 7, -6, 10][i % 4] + 'deg'); }); $$('.hours tr,.info address,.info .acts,footer nav a').forEach((r, i) => { r.classList.add('slide'); r.style.setProperty('--n', i); });
 { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); e.target.classList.add('on'); } }), { threshold: .14 }); $$('.board,.toss,.slide').forEach(e => o.observe(e)); }
-if (fine) $$('.card,.toss').forEach(c => { gsap.set(c, { transformPerspective: 900 }); const rx = gsap.quickTo(c, 'rotationX', { duration: .6, ease: 'power3' }), ry = gsap.quickTo(c, 'rotationY', { duration: .6, ease: 'power3' }); // they tip toward the pointer
-  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 13); rx(((e.clientY - r.top) / r.height - .5) * -11); }); c.addEventListener('pointerleave', () => { rx(0); ry(0); }); });
+if (fine) $$('.card,.toss').forEach(c => c.addEventListener('pointerenter', () => { gsap.set(c, { transformPerspective: 900 }); const rx = gsap.quickTo(c, 'rotationX', { duration: .6, ease: 'power3' }), ry = gsap.quickTo(c, 'rotationY', { duration: .6, ease: 'power3' }); // they tip toward the pointer
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 13); rx(((e.clientY - r.top) / r.height - .5) * -11); }); c.addEventListener('pointerleave', () => { rx(0); ry(0); }); }, { once: true }));
 
 // photos drift inside their frames
 $$('.ph:not(.t6,.t1) img').forEach(i => gsap.fromTo(i, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: i.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
